@@ -107,3 +107,18 @@ fn percent_signs_roundtrip() {
         serde_qs::to_string(&map_key("%5Bx%5D")).unwrap()
     );
 }
+
+/// https://github.com/samscott89/serde_qs/issues/175
+#[test]
+fn invalid_escape_does_not_consume_the_next_one() {
+    for (encoded, expected) in [
+        ("name=%4%41", "%4A"),
+        ("name=%%41", "%A"),
+        ("name=%zz%41", "%zzA"),
+        ("name=%4", "%4"),
+        ("name=%", "%"),
+    ] {
+        let decoded: HashMap<String, String> = serde_qs::from_str(encoded).unwrap();
+        assert_eq!(decoded["name"], expected, "{encoded:?}");
+    }
+}
