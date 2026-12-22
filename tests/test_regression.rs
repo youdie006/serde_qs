@@ -47,6 +47,23 @@ fn skipped_compound_fields_do_not_fail_index_check() {
     assert_eq!(decoded.unrelated, 0);
 }
 
+/// https://github.com/samscott89/serde_qs/issues/176
+#[test]
+fn form_encoded_brackets_are_case_insensitive() {
+    let config = serde_qs::Config::new().use_form_encoding(true);
+
+    for encoded in ["a%5Bb%5D=c", "a%5bb%5d=c", "a%5Bb%5d=c"] {
+        let decoded: HashMap<String, HashMap<String, String>> =
+            config.deserialize_str(encoded).unwrap();
+        assert_eq!(decoded["a"]["b"], "c", "{encoded:?}");
+    }
+
+    // `%25`, `%2B` and `%2D` are not brackets
+    let decoded: HashMap<String, HashMap<String, String>> =
+        config.deserialize_str("%255b%2b[%255d%2d]=c").unwrap();
+    assert_eq!(decoded["%5b+"]["%5d-"], "c");
+}
+
 /// https://github.com/samscott89/serde_qs/issues/170
 ///
 /// The default (non-form) encoding set did not include `%`, so any `%` in a

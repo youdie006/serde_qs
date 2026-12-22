@@ -159,14 +159,14 @@ impl Parser<'_> {
                 let iter = self.iter.as_slice();
                 if iter.len() >= 2 {
                     match &self.iter.as_slice()[..2] {
-                        b"5B" => {
+                        [b'5', b'B' | b'b'] => {
                             // skip the next two characters
                             let _ = self.iter.next();
                             let _ = self.iter.next();
                             self.index += 2;
                             next = Some(b'[');
                         }
-                        b"5D" => {
+                        [b'5', b'D' | b'd'] => {
                             // skip the next two characters
                             let _ = self.iter.next();
                             let _ = self.iter.next();
